@@ -5,7 +5,7 @@ class ApiClient {
 
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'ethiorp-v1-production.up.railway.app/api/v1',
+    defaultValue: 'https://ethiorp-v1-production.up.railway.app/api/v1',
   );
 
   static final Dio dio = Dio(

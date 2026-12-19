@@ -51,6 +51,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         _field(sku, 'SKU / Internal reference', required: true),
         _field(barcode, 'Barcode'),
         _field(description, 'Description', maxLines: 2),
+        SizedBox(height: 10),
         DropdownButtonFormField<String>(initialValue: type, decoration: const InputDecoration(labelText: 'Product type'),
           items: const [DropdownMenuItem(value: 'GOODS', child: Text('Goods')), DropdownMenuItem(value: 'SERVICE', child: Text('Service'))],
           onChanged: (v) => setDialogState(() => type = v ?? 'GOODS')),

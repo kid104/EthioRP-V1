@@ -52,7 +52,7 @@ SELECT id,
            WHEN module_key IN (
                'dashboard',
                'products',
-               'inventory',
+               'inventory',               
                'contacts'
            ) THEN CURRENT_TIMESTAMP
            ELSE NULL

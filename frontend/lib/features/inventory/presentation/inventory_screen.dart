@@ -191,24 +191,223 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> with SingleTi
   }
 
   Future<void> _showTransactionDialog(String type) async {
-    final formKey = GlobalKey<FormState>(); final quantity = TextEditingController(); final reason = TextEditingController(); final reference = TextEditingController();
-    List<Map<String, dynamic>> products = []; int? productId = 0; int? warehouseId = _warehouses.isEmpty ? null : (_warehouses.first['id'] as num).toInt();
+    final formKey = GlobalKey<FormState>();
+    final quantity = TextEditingController();
+    final reason = TextEditingController();
+    final reference = TextEditingController();
+
+    List<Map<String, dynamic>> products = [];
+    int? productId;
+    int? warehouseId = _warehouses.isEmpty
+        ? null
+        : (_warehouses.first['id'] as num).toInt();
     bool loadingProducts = true;
-    try { products = await _api.products(); } catch (e) { if (mounted) _notice(_errorMessage(e), error: true); }
-    loadingProducts = false;
-    if (!mounted) { quantity.dispose(); reason.dispose(); reference.dispose(); return; }
-    productId = products.isEmpty ? null : (products.first['id'] as num).toInt();
+    bool loadStarted = false;
+    String? productsError;
+    bool submitting = false;
+
     try {
-      final saved = await showDialog<bool>(context: context, builder: (dialogContext) => StatefulBuilder(builder: (context, setDialogState) => AlertDialog(title: Text(_transactionTitle(type)), content: SizedBox(width: 440, child: loadingProducts ? const Center(child: CircularProgressIndicator()) : Form(key: formKey, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        DropdownButtonFormField<int>(value: productId, decoration: const InputDecoration(labelText: 'Product'), items: products.map((p) => DropdownMenuItem(value: (p['id'] as num).toInt(), child: Text('${p['name']} (${p['sku'] ?? ''})', overflow: TextOverflow.ellipsis))).toList(), onChanged: (v) => setDialogState(() => productId = v), validator: (v) => v == null ? 'Select a product' : null),
-        const SizedBox(height: 12), DropdownButtonFormField<int>(value: warehouseId, decoration: const InputDecoration(labelText: 'Warehouse'), items: _warehouses.where((w) => w['active'] == true).map((w) => DropdownMenuItem(value: (w['id'] as num).toInt(), child: Text('${w['name']}'))).toList(), onChanged: (v) => setDialogState(() => warehouseId = v), validator: (v) => v == null ? 'Select a warehouse' : null),
-        _field(quantity, type == 'ADJUSTMENT' ? 'New physical quantity' : 'Quantity', number: true), _field(reason, 'Reason', required: false), _field(reference, 'Reference number', required: false),
-        if (type == 'ADJUSTMENT') const Align(alignment: Alignment.centerLeft, child: Text('Enter the new total physical stock count, not the difference.', style: TextStyle(fontSize: 12))),
-        if (products.isEmpty) const Text('No active goods products found. Create an active Goods product first.'),
-      ])))), actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')), FilledButton(onPressed: products.isEmpty ? null : () { if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true); }, child: const Text('Submit'))])));
-      if (saved == true) { await _api.transact({'productId': productId, 'warehouseId': warehouseId, 'movementType': type, 'quantity': double.parse(quantity.text.trim()), 'reason': reason.text.trim().isEmpty ? null : reason.text.trim(), 'referenceNumber': reference.text.trim().isEmpty ? null : reference.text.trim()}); if (mounted) { _notice('Stock transaction recorded'); await _load(); _tabs.animateTo(0); } }
-    } catch (e) { if (mounted) _notice(_errorMessage(e), error: true); }
-    finally { await Future<void>.delayed(const Duration(milliseconds: 300)); quantity.dispose(); reason.dispose(); reference.dispose(); }
+      final saved = await showDialog<bool>(
+        context: context,
+        barrierDismissible: !submitting,
+        builder: (dialogContext) => StatefulBuilder(
+          builder: (context, setDialogState) {
+            // Start loading after the dialog has been inserted into the tree.
+            // The dialog therefore appears immediately with an in-dialog loader.
+            if (!loadStarted) {
+              loadStarted = true;
+              Future.microtask(() async {
+                try {
+                  final result = await _api.products();
+                  if (!dialogContext.mounted) return;
+                  setDialogState(() {
+                    products = result;
+                    productId = products.isEmpty
+                        ? null
+                        : (products.first['id'] as num).toInt();
+                    loadingProducts = false;
+                    productsError = null;
+                  });
+                } catch (e) {
+                  if (!dialogContext.mounted) return;
+                  setDialogState(() {
+                    loadingProducts = false;
+                    productsError = _errorMessage(e);
+                  });
+                }
+              });
+            }
+
+            return AlertDialog(
+              title: Text(_transactionTitle(type)),
+              content: SizedBox(
+                width: 440,
+                child: loadingProducts
+                    ? const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(),
+                            SizedBox(height: 12),
+                            Text('Loading products...'),
+                          ],
+                        ),
+                      )
+                    : productsError != null
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(productsError!),
+                              const SizedBox(height: 12),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton.icon(
+                                  onPressed: () {
+                                    setDialogState(() {
+                                      loadingProducts = true;
+                                      productsError = null;
+                                      loadStarted = false;
+                                    });
+                                  },
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('Retry'),
+                                ),
+                              ),
+                            ],
+                          )
+                        : Form(
+                            key: formKey,
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  DropdownButtonFormField<int>(
+                                    value: productId,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Product',
+                                    ),
+                                    items: products
+                                        .map((p) => DropdownMenuItem<int>(
+                                              value: (p['id'] as num).toInt(),
+                                              child: Text(
+                                                '${p['name']} (${p['sku'] ?? ''})',
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ))
+                                        .toList(),
+                                    onChanged: (v) => setDialogState(
+                                      () => productId = v,
+                                    ),
+                                    validator: (v) => v == null
+                                        ? 'Select a product'
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  DropdownButtonFormField<int>(
+                                    value: warehouseId,
+                                    decoration: const InputDecoration(
+                                      labelText: 'Warehouse',
+                                    ),
+                                    items: _warehouses
+                                        .where((w) => w['active'] == true)
+                                        .map((w) => DropdownMenuItem<int>(
+                                              value: (w['id'] as num).toInt(),
+                                              child: Text('${w['name']}'),
+                                            ))
+                                        .toList(),
+                                    onChanged: (v) => setDialogState(
+                                      () => warehouseId = v,
+                                    ),
+                                    validator: (v) => v == null
+                                        ? 'Select a warehouse'
+                                        : null,
+                                  ),
+                                  _field(
+                                    quantity,
+                                    type == 'ADJUSTMENT'
+                                        ? 'New physical quantity'
+                                        : 'Quantity',
+                                    number: true,
+                                  ),
+                                  _field(reason, 'Reason', required: false),
+                                  _field(
+                                    reference,
+                                    'Reference number',
+                                    required: false,
+                                  ),
+                                  if (type == 'ADJUSTMENT')
+                                    const Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        'Enter the new total physical stock count, not the difference.',
+                                        style: TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                  if (products.isEmpty)
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 12),
+                                      child: Text(
+                                        'No active goods products found. Create an active Goods product first.',
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: submitting
+                      ? null
+                      : () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: loadingProducts ||
+                          productsError != null ||
+                          products.isEmpty ||
+                          submitting
+                      ? null
+                      : () {
+                          if (formKey.currentState!.validate()) {
+                            Navigator.pop(dialogContext, true);
+                          }
+                        },
+                  child: const Text('Submit'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+
+      if (saved == true) {
+        await _api.transact({
+          'productId': productId,
+          'warehouseId': warehouseId,
+          'movementType': type,
+          'quantity': double.parse(quantity.text.trim()),
+          'reason': reason.text.trim().isEmpty ? null : reason.text.trim(),
+          'referenceNumber': reference.text.trim().isEmpty
+              ? null
+              : reference.text.trim(),
+        });
+        if (mounted) {
+          _notice('Stock transaction recorded');
+          await _load();
+          _tabs.animateTo(0);
+        }
+      }
+    } catch (e) {
+      if (mounted) _notice(_errorMessage(e), error: true);
+    } finally {
+      // Allow the dialog's closing transition to finish before disposing fields.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+      quantity.dispose();
+      reason.dispose();
+      reference.dispose();
+    }
   }
 
   String _transactionTitle(String type) => switch (type) { 'OPENING' => 'Opening stock', 'RECEIPT' => 'Receive stock', 'ISSUE' => 'Issue stock', _ => 'Adjust stock' };

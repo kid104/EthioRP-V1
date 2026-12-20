@@ -7,7 +7,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return _FeaturePlaceholder(
       title: 'Dashboard',
-      description: 'Your organization overview, key figures and recent activity will appear here.',
+      description: 'organization overview, key figures and recent activity will appear here.',
       icon: Icons.dashboard_outlined,
     );
   }

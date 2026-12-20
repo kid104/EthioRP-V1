@@ -44,6 +44,8 @@ SELECT id,
                'dashboard',
                'products',
                'inventory',
+               'sales',
+               'purchases',
                'contacts'
            ) THEN TRUE
            ELSE FALSE
@@ -52,7 +54,9 @@ SELECT id,
            WHEN module_key IN (
                'dashboard',
                'products',
-               'inventory',               
+               'inventory',
+               'sales',
+               'purchases',
                'contacts'
            ) THEN CURRENT_TIMESTAMP
            ELSE NULL

@@ -23,8 +23,10 @@ Future<void> showAppLauncher(BuildContext context) {
                 children: [
                   Row(
                     children: [
-                      Text('Applications',
-                          style: Theme.of(context).textTheme.titleLarge),
+                      Text(
+                        'Applications',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                       const Spacer(),
                       IconButton(
                         tooltip: 'Close',
@@ -40,11 +42,11 @@ Future<void> showAppLauncher(BuildContext context) {
                       itemCount: modules.length,
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 0.95,
-                      ),
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 0.95,
+                          ),
                       itemBuilder: (context, index) {
                         final module = modules[index];
                         return InkWell(
@@ -63,8 +65,11 @@ Future<void> showAppLauncher(BuildContext context) {
                                   color: module.color,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: Icon(module.icon,
-                                    color: Colors.white, size: 25),
+                                child: Icon(
+                                  module.icon,
+                                  color: Colors.white,
+                                  size: 25,
+                                ),
                               ),
                               const SizedBox(height: 7),
                               Text(

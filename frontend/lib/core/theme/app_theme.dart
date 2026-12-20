@@ -17,8 +17,9 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor:
-          isLight ? AppColors.lightBackground : AppColors.darkBackground,
+      scaffoldBackgroundColor: isLight
+          ? AppColors.lightBackground
+          : AppColors.darkBackground,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.purple,
         foregroundColor: Colors.white,
@@ -52,8 +53,10 @@ class AppTheme {
             color: isLight ? AppColors.lightBorder : AppColors.darkBorder,
           ),
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
       ),
     );
   }

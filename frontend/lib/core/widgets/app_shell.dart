@@ -5,11 +5,7 @@ import 'app_launcher.dart';
 import 'profile_menu.dart';
 
 class AppShell extends ConsumerWidget {
-  const AppShell({
-    super.key,
-    required this.location,
-    required this.child,
-  });
+  const AppShell({super.key, required this.location, required this.child});
 
   final String location;
   final Widget child;
@@ -82,9 +78,14 @@ class AppShell extends ConsumerWidget {
                       const Spacer(),
                     IconButton(
                       tooltip: 'Notifications',
-                      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Notifications will be added later.')),
-                      ),
+                      onPressed: () => ScaffoldMessenger.of(context)
+                          .showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Notifications will be added later.',
+                              ),
+                            ),
+                          ),
                       icon: const Icon(
                         Icons.notifications_none,
                         color: Colors.white,

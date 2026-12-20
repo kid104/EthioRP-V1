@@ -9,15 +9,21 @@ class SettingsScreen extends StatelessWidget {
       'Organization': ['Organization profile', 'Branches'],
       'General': ['Language, currency and timezone', 'Localization'],
       'People and access': ['Users', 'Roles and permissions'],
-      'Module configuration': ['Sales configuration', 'Inventory configuration', 'Accounting configuration'],
+      'Module configuration': [
+        'Sales configuration',
+        'Inventory configuration',
+        'Accounting configuration',
+      ],
       'System': ['Audit log', 'Backups'],
     };
 
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Text('Organization Settings',
-            style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          'Organization Settings',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: 6),
         const Text(
           'Configure how this organization uses the ERP. Additional settings will appear as modules are developed.',
@@ -31,8 +37,10 @@ class SettingsScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(section.key,
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    section.key,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 6),
                   for (final item in section.value)
                     ListTile(

@@ -2,10 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ModuleDestination {
-  const ModuleDestination({
-    required this.label,
-    required this.route,
-  });
+  const ModuleDestination({required this.label, required this.route});
 
   final String label;
   final String route;
@@ -39,9 +36,7 @@ const availableModules = <AppModule>[
     route: '/dashboard',
     icon: Icons.dashboard_outlined,
     color: Color(0xFF75649A),
-    destinations: [
-      ModuleDestination(label: 'Overview', route: '/dashboard'),
-    ],
+    destinations: [ModuleDestination(label: 'Overview', route: '/dashboard')],
   ),
   AppModule(
     id: 'products',
@@ -50,9 +45,7 @@ const availableModules = <AppModule>[
     route: '/products',
     icon: Icons.inventory_2_outlined,
     color: Color(0xFF547A9D),
-    destinations: [
-      ModuleDestination(label: 'Products', route: '/products'),
-    ],
+    destinations: [ModuleDestination(label: 'Products', route: '/products')],
   ),
   AppModule(
     id: 'inventory',
@@ -98,9 +91,7 @@ const availableModules = <AppModule>[
     route: '/contacts',
     icon: Icons.people_outline,
     color: Color(0xFF9274A5),
-    destinations: [
-      ModuleDestination(label: 'Contacts', route: '/contacts'),
-    ],
+    destinations: [ModuleDestination(label: 'Contacts', route: '/contacts')],
   ),
   AppModule(
     id: 'accounting',
@@ -109,9 +100,7 @@ const availableModules = <AppModule>[
     route: '/accounting',
     icon: Icons.calculate_outlined,
     color: Color(0xFF577C9C),
-    destinations: [
-      ModuleDestination(label: 'Overview', route: '/accounting'),
-    ],
+    destinations: [ModuleDestination(label: 'Overview', route: '/accounting')],
   ),
   AppModule(
     id: 'employees',
@@ -120,19 +109,26 @@ const availableModules = <AppModule>[
     route: '/employees',
     icon: Icons.badge_outlined,
     color: Color(0xFF9B765E),
-    destinations: [
-      ModuleDestination(label: 'Employees', route: '/employees'),
-    ],
+    destinations: [ModuleDestination(label: 'Employees', route: '/employees')],
   ),
 ];
 
 final activeModuleIdsProvider = StateProvider<Set<String>>(
-  (ref) => {'dashboard', 'products', 'inventory', 'sales', 'purchases', 'contacts'},
+  (ref) => {
+    'dashboard',
+    'products',
+    'inventory',
+    'sales',
+    'purchases',
+    'contacts',
+  },
 );
 
 final activeModulesProvider = Provider<List<AppModule>>((ref) {
   final activeIds = ref.watch(activeModuleIdsProvider);
-  return availableModules.where((module) => activeIds.contains(module.id)).toList();
+  return availableModules
+      .where((module) => activeIds.contains(module.id))
+      .toList();
 });
 
 AppModule moduleForLocation(String location) {

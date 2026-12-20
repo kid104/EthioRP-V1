@@ -35,8 +35,10 @@ class AppsScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(module.name,
-                            style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(
+                          module.name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         const SizedBox(height: 3),
                         Text(
                           module.description,

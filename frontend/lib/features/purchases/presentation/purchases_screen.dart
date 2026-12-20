@@ -5,10 +5,10 @@ class PurchasesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const _ModuleScreen(
-        title: 'Purchases',
-        description:
-            'Purchase orders and supplier transactions will be implemented here.',
-      );
+    title: 'Purchases',
+    description:
+        'Purchase orders and supplier transactions will be implemented here.',
+  );
 }
 
 class _ModuleScreen extends StatelessWidget {
@@ -18,11 +18,11 @@ class _ModuleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall),
-          const SizedBox(height: 8),
-          Text(description),
-        ],
-      );
+    padding: const EdgeInsets.all(24),
+    children: [
+      Text(title, style: Theme.of(context).textTheme.headlineSmall),
+      const SizedBox(height: 8),
+      Text(description),
+    ],
+  );
 }

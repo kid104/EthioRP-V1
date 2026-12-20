@@ -17,8 +17,9 @@ class ProfileMenu extends ConsumerWidget {
       offset: const Offset(0, 48),
       onSelected: (value) {
         if (value.startsWith('status:')) {
-          ref.read(userStatusProvider.notifier).state =
-              value.substring('status:'.length);
+          ref.read(userStatusProvider.notifier).state = value.substring(
+            'status:'.length,
+          );
         } else if (value == 'theme') {
           ref.read(themeModeProvider.notifier).state =
               themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
@@ -52,15 +53,19 @@ class ProfileMenu extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Demo User',
-                        style: TextStyle(fontWeight: FontWeight.w600)),
-                    Text(status,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: status == 'Online'
-                              ? Colors.green
-                              : Theme.of(context).colorScheme.onSurfaceVariant,
-                        )),
+                    const Text(
+                      'Demo User',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: status == 'Online'
+                            ? Colors.green
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -119,9 +124,11 @@ class ProfileMenu extends ConsumerWidget {
             dense: true,
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.dark_mode_outlined),
-            title: Text(themeMode == ThemeMode.dark
-                ? 'Switch to light mode'
-                : 'Switch to dark mode'),
+            title: Text(
+              themeMode == ThemeMode.dark
+                  ? 'Switch to light mode'
+                  : 'Switch to dark mode',
+            ),
           ),
         ),
         const PopupMenuDivider(),
